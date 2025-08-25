@@ -19,6 +19,7 @@ ARocaCae::ARocaCae()
 		MallaObstaculo->SetSimulatePhysics(true);
 		MallaObstaculo->SetEnableGravity(false); // desactivar gravedad hasta que se active
 	}
+
 }
 
 
@@ -34,7 +35,10 @@ void ARocaCae::Activarse()
 	if (MallaObstaculo)
 	{
 		MallaObstaculo->SetEnableGravity(true); // ahora sí cae verticalmente (eje Z)
+
 	}
+	
+	
 }
 
 void ARocaCae::Tick(float DeltaTime)

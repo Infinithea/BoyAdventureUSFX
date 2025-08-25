@@ -33,4 +33,5 @@ protected:
 private:
     // Guardamos la velocidad original para restaurarla
     float VelocidadOriginal;
+    float timeToDestroy;
 };

@@ -11,7 +11,7 @@
 APisoCongelado::APisoCongelado()
 {
 	PrimaryActorTick.bCanEverTick = false;
-
+	timeToDestroy = 5.0f;
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> ObjetoMallaObstaculo(TEXT("StaticMesh'/Game/StarterContent/Shapes/Shape_Plane.Shape_Plane'"));
 
 	if (ObjetoMallaObstaculo.Succeeded())
@@ -62,6 +62,9 @@ void APisoCongelado::OnMeshEndOverlap(UPrimitiveComponent* OverlappedComp, AActo
 
 void APisoCongelado::Activarse(ACharacter* Character)
 {
+
+	FTimerHandle TimerHandle;
+	FTimerDelegate TimerDel;
 	if (Character)
 	{
 		UCharacterMovementComponent* Movement = Character->GetCharacterMovement();
@@ -69,8 +72,7 @@ void APisoCongelado::Activarse(ACharacter* Character)
 		Movement->DisableMovement();
 
 
-		FTimerHandle TimerHandle;
-		FTimerDelegate TimerDel;
+		
 		TimerDel.BindLambda([=]()
 			{
 				if (Character && Character->GetCharacterMovement())
@@ -85,6 +87,7 @@ void APisoCongelado::Activarse(ACharacter* Character)
 
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("El personaje está congelado por 5 segundos"));
 	}
+
 	// --- Spawnear roca encima del jugador ---
 	if (Character && GetWorld())
 	{
@@ -98,6 +101,21 @@ void APisoCongelado::Activarse(ACharacter* Character)
 		{
 			Roca->Activarse(); // Hace que caiga automáticamente
 			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Purple, TEXT("¡Roca cayó sobre el jugador!"));
+			if (timeToDestroy <= 5)
+			{
+		
+				//destruir RocaCae después de 5 segundos
+				FTimerHandle DestroyTimerHandle;
+				GetWorld()->GetTimerManager().SetTimer(DestroyTimerHandle, [Roca]()
+					{
+						if (Roca)
+						{
+							Roca->Destroy();
+							GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, TEXT("Roca destruida"));
+						}
+					}, timeToDestroy, false);
+			}
 		}
+		
 	}
 }
